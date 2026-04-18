@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>手打ち蕎麦 山翠 | 本格手打ち蕎麦</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            soba: {
+              50:  '#faf8f3',
+              100: '#f2ede0',
+              200: '#e2d5b8',
+              300: '#cdb87f',
+              400: '#b89a55',
+              500: '#9a7d3a',
+              600: '#7d6230',
+              700: '#634d27',
+              800: '#4e3d22',
+              900: '#3d301c',
+            },
+            ink: '#1a1208',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif JP"', 'serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Noto Serif JP', serif; color: #1a1208; }
+
+    /* ハンバーガーメニュー */
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: #1a1208;
+      transition: all 0.3s ease;
+      transform-origin: center;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+    /* ヒーローの文字アニメーション */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-text { animation: fadeInUp 1.2s ease forwards; }
+    .hero-text-delay { animation: fadeInUp 1.2s ease 0.4s forwards; opacity: 0; }
+    .hero-text-delay2 { animation: fadeInUp 1.2s ease 0.7s forwards; opacity: 0; }
+
+    /* セクションのフェードイン */
+    .fade-in-section {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .fade-in-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 区切り線の装飾 */
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.3;
+    }
+
+    /* メニューカードのホバー */
+    .menu-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .menu-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(26,18,8,0.12); }
+
+    /* ヒーローの蕎麦の背景パターン */
+    .hero-bg {
+      background-image:
+        radial-gradient(ellipse at 30% 50%, rgba(155,125,58,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 70% 30%, rgba(205,184,127,0.1) 0%, transparent 50%);
+    }
+
+    /* ナビリンクのアンダーライン */
+    .nav-link {
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: #9a7d3a;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    /* スクロールに合わせたヘッダー */
+    #header.scrolled {
+      background: rgba(250, 248, 243, 0.97);
+      box-shadow: 0 1px 16px rgba(26,18,8,0.08);
+    }
+
+    /* 蕎麦の模様SVGアイコン */
+    .leaf-icon { opacity: 0.15; }
+  </style>
+</head>
+<body class="bg-soba-50">
+
+  <!-- ========== ヘッダー ========== -->
+  <header id="header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-4 px-6 md:px-12">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <!-- ロゴ -->
+      <a href="#" class="flex flex-col leading-none">
+        <span class="text-xs tracking-[0.3em] text-soba-500 mb-0.5">手打ち蕎麦</span>
+        <span class="text-2xl font-light tracking-[0.2em] text-ink">山 翠</span>
+      </a>
+
+      <!-- デスクトップナビ -->
+      <nav class="hidden md:flex items-center gap-8 text-sm tracking-[0.15em]">
+        <a href="#about"   class="nav-link text-ink hover:text-soba-600 transition-colors">当店について</a>
+        <a href="#menu"    class="nav-link text-ink hover:text-soba-600 transition-colors">お品書き</a>
+        <a href="#gallery" class="nav-link text-ink hover:text-soba-600 transition-colors">ギャラリー</a>
+        <a href="#access"  class="nav-link text-ink hover:text-soba-600 transition-colors">アクセス</a>
+        <a href="#contact" class="ml-4 px-5 py-2 border border-soba-400 text-soba-600 hover:bg-soba-400 hover:text-white transition-all text-xs tracking-[0.2em]">ご予約</a>
+      </nav>
+
+      <!-- ハンバーガーボタン（モバイル） -->
+      <button id="menuBtn" class="hamburger md:hidden flex flex-col gap-1.5 p-1" aria-label="メニュー">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <!-- モバイルメニュー -->
+    <div id="mobileMenu" class="md:hidden hidden mt-4 pb-4 border-t border-soba-200">
+      <nav class="flex flex-col gap-4 pt-4 text-sm tracking-[0.15em]">
+        <a href="#about"   class="text-ink hover:text-soba-600 transition-colors" onclick="closeMobileMenu()">当店について</a>
+        <a href="#menu"    class="text-ink hover:text-soba-600 transition-colors" onclick="closeMobileMenu()">お品書き</a>
+        <a href="#gallery" class="text-ink hover:text-soba-600 transition-colors" onclick="closeMobileMenu()">ギャラリー</a>
+        <a href="#access"  class="text-ink hover:text-soba-600 transition-colors" onclick="closeMobileMenu()">アクセス</a>
+        <a href="#contact" class="text-ink hover:text-soba-600 transition-colors" onclick="closeMobileMenu()">ご予約</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========== ヒーロー ========== -->
+  <section class="relative min-h-screen flex items-center justify-center overflow-hidden bg-soba-50 hero-bg">
+    <!-- 背景装飾（大きな文字） -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
+      <span class="text-[28vw] font-light text-soba-200 opacity-30 tracking-widest leading-none" style="writing-mode: vertical-rl;">蕎麦</span>
+    </div>
+
+    <!-- コンテンツ -->
+    <div class="relative z-10 text-center px-6 py-32">
+      <p class="hero-text text-xs tracking-[0.5em] text-soba-500 mb-6">TESHIMA PREFECTURE · SINCE 2008</p>
+      <h1 class="hero-text-delay text-5xl md:text-7xl font-light tracking-[0.3em] text-ink mb-6">
+        山 翠
+      </h1>
+      <p class="hero-text-delay2 text-sm md:text-base tracking-[0.3em] text-soba-700 mb-12 leading-loose">
+        毎朝石臼で挽く、本格手打ち十割蕎麦
+      </p>
+      <div class="hero-text-delay2 flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="#menu" class="px-8 py-3 bg-soba-600 text-soba-50 text-sm tracking-[0.2em] hover:bg-soba-700 transition-colors">お品書きを見る</a>
+        <a href="#contact" class="px-8 py-3 border border-soba-400 text-soba-700 text-sm tracking-[0.2em] hover:bg-soba-100 transition-colors">ご予約はこちら</a>
+      </div>
+    </div>
+
+    <!-- スクロールインジケーター -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
+      <span class="text-[10px] tracking-[0.3em] text-soba-400">SCROLL</span>
+      <svg class="w-4 h-4 text-soba-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ========== お知らせ帯 ========== -->
+  <div class="bg-soba-800 text-soba-100 py-3 px-6 overflow-hidden">
+    <div class="flex whitespace-nowrap" style="animation: marquee 20s linear infinite">
+      <span class="inline-flex gap-16 text-xs tracking-[0.2em]">
+        <span>◆ 本日のそば粉：北海道幌加内産</span>
+        <span>◆ 定休日：毎週火曜日</span>
+        <span>◆ 営業時間：11:30〜14:30 / 17:30〜20:30（L.O. 20:00）</span>
+        <span>◆ 季節のおすすめ：山菜そば</span>
+        <span>◆ 本日のそば粉：北海道幌加内産</span>
+        <span>◆ 定休日：毎週火曜日</span>
+        <span>◆ 営業時間：11:30〜14:30 / 17:30〜20:30（L.O. 20:00）</span>
+        <span>◆ 季節のおすすめ：山菜そば</span>
+      </span>
+    </div>
+  </div>
+  <style>
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+  </style>
+
+  <!-- ========== 当店について ========== -->
+  <section id="about" class="py-24 md:py-32 px-6 bg-white">
+    <div class="max-w-5xl mx-auto">
+      <div class="fade-in-section flex flex-col md:flex-row items-center gap-16">
+        <!-- テキスト -->
+        <div class="flex-1">
+          <p class="text-xs tracking-[0.4em] text-soba-500 mb-3">ABOUT US</p>
+          <h2 class="text-3xl md:text-4xl font-light tracking-[0.2em] text-ink mb-8">当店について</h2>
+          <div class="w-12 h-px bg-soba-400 mb-8"></div>
+          <p class="text-sm leading-loose text-soba-800 mb-6">
+            山翠は、2008年の創業以来、北海道産のそば粉を毎朝石臼で丁寧に挽き、
+            職人の手でひと玉ひと玉打ち上げる十割蕎麦を提供しております。
+          </p>
+          <p class="text-sm leading-loose text-soba-800 mb-6">
+            化学調味料を一切使用せず、昆布と鰹節でとった本格的な出汁に、
+            厳選した本みりんと醤油を合わせた返しで仕上げるつゆは、
+            そばの風味を最大限に引き立てます。
+          </p>
+          <p class="text-sm leading-loose text-soba-800">
+            季節ごとに変わる旬の食材を使った一品料理とともに、
+            日本酒をはじめとした厳選した飲み物もご用意しております。
+            どうぞごゆっくりとお過ごしください。
+          </p>
+        </div>
+
+        <!-- 画像プレースホルダー（グラデーション） -->
+        <div class="flex-1 w-full max-w-sm md:max-w-none">
+          <div class="relative aspect-[3/4] bg-gradient-to-br from-soba-100 to-soba-200 rounded overflow-hidden">
+            <div class="absolute inset-0 flex flex-col items-center justify-center gap-4 text-soba-400">
+              <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <span class="text-xs tracking-widest">店内写真</span>
+            </div>
+            <!-- 装飾枠 -->
+            <div class="absolute top-4 left-4 right-4 bottom-4 border border-soba-300 opacity-50 rounded pointer-events-none"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- こだわりポイント -->
+      <div class="mt-20 grid grid-cols-1 md:grid-cols-3 gap-8 fade-in-section">
+        <div class="text-center p-8 border border-soba-100 hover:border-soba-300 transition-colors">
+          <div class="text-4xl mb-4">🌾</div>
+          <h3 class="text-sm tracking-[0.2em] text-ink mb-3">厳選そば粉</h3>
+          <p class="text-xs leading-loose text-soba-600">北海道幌加内産の玄そばを仕入れ、毎朝石臼で製粉。挽きたての香りをご堪能ください。</p>
+        </div>
+        <div class="text-center p-8 border border-soba-100 hover:border-soba-300 transition-colors">
+          <div class="text-4xl mb-4">🍶</div>
+          <h3 class="text-sm tracking-[0.2em] text-ink mb-3">本格だし</h3>
+          <p class="text-xs leading-loose text-soba-600">天然昆布と本枯れ鰹節を贅沢に使用したつゆは、化学調味料不使用の深い味わいです。</p>
+        </div>
+        <div class="text-center p-8 border border-soba-100 hover:border-soba-300 transition-colors">
+          <div class="text-4xl mb-4">🏔️</div>
+          <h3 class="text-sm tracking-[0.2em] text-ink mb-3">山の水</h3>
+          <p class="text-xs leading-loose text-soba-600">近隣の山から湧き出る天然水を使用。そばの風味を最大限に活かすために欠かせません。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== お品書き ========== -->
+  <section id="menu" class="py-24 md:py-32 px-6 bg-soba-50">
+    <div class="max-w-5xl mx-auto">
+      <!-- セクションヘッダー -->
+      <div class="fade-in-section text-center mb-16">
+        <p class="text-xs tracking-[0.4em] text-soba-500 mb-3">MENU</p>
+        <h2 class="text-3xl md:text-4xl font-light tracking-[0.2em] text-ink mb-4">お品書き</h2>
+        <div class="w-12 h-px bg-soba-400 mx-auto"></div>
+      </div>
+
+      <!-- タブ -->
+      <div class="fade-in-section flex justify-center gap-1 mb-12 border border-soba-200 p-1 max-w-sm mx-auto">
+        <button class="menu-tab active flex-1 py-2 text-xs tracking-[0.2em] transition-all" data-tab="soba" onclick="switchTab('soba', this)">そば</button>
+        <button class="menu-tab flex-1 py-2 text-xs tracking-[0.2em] transition-all" data-tab="ippin" onclick="switchTab('ippin', this)">一品料理</button>
+        <button class="menu-tab flex-1 py-2 text-xs tracking-[0.2em] transition-all" data-tab="drink" onclick="switchTab('drink', this)">お飲み物</button>
+      </div>
+      <style>
+        .menu-tab { background: transparent; color: #7d6230; border: none; cursor: pointer; }
+        .menu-tab.active { background: #7d6230; color: #faf8f3; }
+      </style>
+
+      <!-- そばメニュー -->
+      <div id="tab-soba" class="menu-content fade-in-section">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h3 class="text-sm tracking-[0.1em] text-ink">もりそば</h3>
+                <p class="text-xs text-soba-500 mt-0.5">Mori Soba</p>
+              </div>
+              <span class="text-sm text-soba-700">¥850</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">十割そばの風味をそのままに。ざるに盛り付けたシンプルな一品。</p>
+          </div>
+
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h3 class="text-sm tracking-[0.1em] text-ink">ざるそば</h3>
+                <p class="text-xs text-soba-500 mt-0.5">Zaru Soba</p>
+              </div>
+              <span class="text-sm text-soba-700">¥950</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">海苔をあしらった風流な一品。のどごしの良さをお楽しみください。</p>
+          </div>
+
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h3 class="text-sm tracking-[0.1em] text-ink">かけそば</h3>
+                <p class="text-xs text-soba-500 mt-0.5">Kake Soba</p>
+              </div>
+              <span class="text-sm text-soba-700">¥900</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">丁寧にとった温かい出汁に、そばを泳がせた温かい一品。</p>
+          </div>
+
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h3 class="text-sm tracking-[0.1em] text-ink">鴨南蛮そば</h3>
+                <p class="text-xs text-soba-500 mt-0.5">Kamo Nanban</p>
+              </div>
+              <span class="text-sm text-soba-700">¥1,650</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">厳選した合鴨のロース肉と九条ねぎを使った、当店の人気メニュー。</p>
+          </div>
+
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm tracking-[0.1em] text-ink">天ざるそば</h3>
+                  <span class="text-[9px] bg-soba-600 text-white px-1.5 py-0.5 tracking-wider">人気</span>
+                </div>
+                <p class="text-xs text-soba-500 mt-0.5">Ten-zaru Soba</p>
+              </div>
+              <span class="text-sm text-soba-700">¥1,850</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">海老・野菜の天ぷらをそばに合わせた、贅沢な組み合わせ。</p>
+          </div>
+
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm tracking-[0.1em] text-ink">山菜そば</h3>
+                  <span class="text-[9px] bg-amber-600 text-white px-1.5 py-0.5 tracking-wider">季節</span>
+                </div>
+                <p class="text-xs text-soba-500 mt-0.5">Sansai Soba</p>
+              </div>
+              <span class="text-sm text-soba-700">¥1,200</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">春の訪れを感じさせる、旬の山菜をたっぷり乗せた季節の一品。</p>
+          </div>
+        </div>
+
+        <p class="text-center text-xs text-soba-400 mt-8 tracking-wider">※ すべてのそばは十割そばでご提供しております</p>
+        <p class="text-center text-xs text-soba-400 mt-1 tracking-wider">※ 蕎麦アレルギーの方はお申し出ください</p>
+      </div>
+
+      <!-- 一品料理メニュー -->
+      <div id="tab-ippin" class="menu-content hidden fade-in-section">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="text-sm tracking-[0.1em] text-ink">だし巻き玉子</h3>
+              <span class="text-sm text-soba-700">¥450</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">出汁をたっぷり含んだふんわりとした玉子焼き。</p>
+          </div>
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="text-sm tracking-[0.1em] text-ink">そばがき</h3>
+              <span class="text-sm text-soba-700">¥600</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">そば粉を練り上げたそばの原点。わさびと醤油でシンプルに。</p>
+          </div>
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="text-sm tracking-[0.1em] text-ink">板わさ</h3>
+              <span class="text-sm text-soba-700">¥550</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">かまぼことわさびのシンプルな組み合わせ。日本酒のお供に。</p>
+          </div>
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="text-sm tracking-[0.1em] text-ink">季節の天ぷら盛り合わせ</h3>
+              <span class="text-sm text-soba-700">¥1,200</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">旬の野菜と海老の天ぷら盛り合わせ。揚げたてをどうぞ。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 飲み物メニュー -->
+      <div id="tab-drink" class="menu-content hidden fade-in-section">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="text-sm tracking-[0.1em] text-ink">日本酒（一合）</h3>
+              <span class="text-sm text-soba-700">¥700〜</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">全国から厳選した地酒を季節ごとにご用意。スタッフにお尋ねください。</p>
+          </div>
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="text-sm tracking-[0.1em] text-ink">そば焼酎</h3>
+              <span class="text-sm text-soba-700">¥600</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">そばの風味漂う焼酎を、お湯割り・水割りでご提供。</p>
+          </div>
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="text-sm tracking-[0.1em] text-ink">ビール</h3>
+              <span class="text-sm text-soba-700">¥600</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">よく冷えた生ビールをご提供しております。</p>
+          </div>
+          <div class="menu-card bg-white p-6 border border-soba-100">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="text-sm tracking-[0.1em] text-ink">そば茶</h3>
+              <span class="text-sm text-soba-700">¥300</span>
+            </div>
+            <p class="text-xs text-soba-600 leading-relaxed">香ばしく炒ったそば茶をご提供。ノンカフェインでお子様にも。</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== ギャラリー ========== -->
+  <section id="gallery" class="py-24 md:py-32 px-6 bg-white">
+    <div class="max-w-5xl mx-auto">
+      <div class="fade-in-section text-center mb-16">
+        <p class="text-xs tracking-[0.4em] text-soba-500 mb-3">GALLERY</p>
+        <h2 class="text-3xl md:text-4xl font-light tracking-[0.2em] text-ink mb-4">ギャラリー</h2>
+        <div class="w-12 h-px bg-soba-400 mx-auto"></div>
+      </div>
+
+      <div class="fade-in-section grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+        <!-- 画像プレースホルダー × 6 -->
+        <div class="aspect-square bg-gradient-to-br from-soba-100 to-soba-200 flex items-center justify-center hover:opacity-80 transition-opacity cursor-pointer overflow-hidden group">
+          <div class="flex flex-col items-center gap-2 text-soba-400 group-hover:scale-110 transition-transform">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span class="text-[10px] tracking-widest">もりそば</span>
+          </div>
+        </div>
+        <div class="aspect-square bg-gradient-to-br from-amber-50 to-soba-100 flex items-center justify-center hover:opacity-80 transition-opacity cursor-pointer overflow-hidden group">
+          <div class="flex flex-col items-center gap-2 text-soba-400 group-hover:scale-110 transition-transform">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span class="text-[10px] tracking-widest">天ざるそば</span>
+          </div>
+        </div>
+        <div class="aspect-square bg-gradient-to-br from-stone-100 to-soba-200 flex items-center justify-center hover:opacity-80 transition-opacity cursor-pointer overflow-hidden group col-span-2 md:col-span-1 md:row-span-1">
+          <div class="flex flex-col items-center gap-2 text-soba-400 group-hover:scale-110 transition-transform">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span class="text-[10px] tracking-widest">打ち場</span>
+          </div>
+        </div>
+        <div class="aspect-square bg-gradient-to-br from-soba-200 to-amber-100 flex items-center justify-center hover:opacity-80 transition-opacity cursor-pointer overflow-hidden group">
+          <div class="flex flex-col items-center gap-2 text-soba-400 group-hover:scale-110 transition-transform">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span class="text-[10px] tracking-widest">店内の様子</span>
+          </div>
+        </div>
+        <div class="aspect-square bg-gradient-to-br from-amber-100 to-soba-100 flex items-center justify-center hover:opacity-80 transition-opacity cursor-pointer overflow-hidden group">
+          <div class="flex flex-col items-center gap-2 text-soba-400 group-hover:scale-110 transition-transform">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span class="text-[10px] tracking-widest">鴨南蛮</span>
+          </div>
+        </div>
+        <div class="aspect-square bg-gradient-to-br from-soba-100 to-stone-200 flex items-center justify-center hover:opacity-80 transition-opacity cursor-pointer overflow-hidden group">
+          <div class="flex flex-col items-center gap-2 text-soba-400 group-hover:scale-110 transition-transform">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span class="text-[10px] tracking-widest">石臼</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== アクセス ========== -->
+  <section id="access" class="py-24 md:py-32 px-6 bg-soba-800 text-soba-100">
+    <div class="max-w-5xl mx-auto">
+      <div class="fade-in-section text-center mb-16">
+        <p class="text-xs tracking-[0.4em] text-soba-400 mb-3">ACCESS</p>
+        <h2 class="text-3xl md:text-4xl font-light tracking-[0.2em] mb-4">アクセス・営業案内</h2>
+        <div class="w-12 h-px bg-soba-500 mx-auto"></div>
+      </div>
+
+      <div class="fade-in-section grid grid-cols-1 md:grid-cols-2 gap-12">
+        <!-- 地図プレースホルダー -->
+        <div class="aspect-square md:aspect-auto md:h-80 bg-soba-700 flex items-center justify-center rounded">
+          <div class="flex flex-col items-center gap-3 text-soba-400">
+            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span class="text-xs tracking-widest">地図を埋め込む</span>
+            <span class="text-[10px] text-soba-500">Google Maps など</span>
+          </div>
+        </div>
+
+        <!-- 情報 -->
+        <div class="flex flex-col justify-center gap-8">
+          <div>
+            <h3 class="text-xs tracking-[0.3em] text-soba-400 mb-3">所在地</h3>
+            <p class="text-sm leading-relaxed">〒000-0000<br/>○○県○○市○○町1-2-3<br/>○○ビル 1階</p>
+          </div>
+          <div>
+            <h3 class="text-xs tracking-[0.3em] text-soba-400 mb-3">交通アクセス</h3>
+            <p class="text-sm leading-relaxed">
+              ○○線「○○駅」徒歩5分<br/>
+              ○○バス「○○停」すぐ
+            </p>
+          </div>
+          <div>
+            <h3 class="text-xs tracking-[0.3em] text-soba-400 mb-3">営業時間</h3>
+            <div class="text-sm leading-loose">
+              <div class="flex gap-8">
+                <span class="text-soba-400">昼の部</span>
+                <span>11:30〜14:30（L.O. 14:00）</span>
+              </div>
+              <div class="flex gap-8">
+                <span class="text-soba-400">夜の部</span>
+                <span>17:30〜20:30（L.O. 20:00）</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-xs tracking-[0.3em] text-soba-400 mb-3">定休日・電話</h3>
+            <p class="text-sm leading-loose">
+              毎週火曜日（祝日の場合は翌日）<br/>
+              <a href="tel:000-0000-0000" class="hover:text-soba-300 transition-colors">000-0000-0000</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ご予約 / お問い合わせ ========== -->
+  <section id="contact" class="py-24 md:py-32 px-6 bg-white">
+    <div class="max-w-2xl mx-auto">
+      <div class="fade-in-section text-center mb-16">
+        <p class="text-xs tracking-[0.4em] text-soba-500 mb-3">RESERVATION</p>
+        <h2 class="text-3xl md:text-4xl font-light tracking-[0.2em] text-ink mb-4">ご予約・お問い合わせ</h2>
+        <div class="w-12 h-px bg-soba-400 mx-auto mb-6"></div>
+        <p class="text-xs text-soba-600 leading-loose">
+          ご予約はお電話またはフォームよりお受けしております。<br/>
+          お電話の場合は営業時間内にご連絡ください。
+        </p>
+      </div>
+
+      <form class="fade-in-section flex flex-col gap-6" onsubmit="handleSubmit(event)">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs tracking-[0.2em] text-soba-700">お名前 <span class="text-red-400">*</span></label>
+            <input type="text" required placeholder="山田 太郎"
+              class="px-4 py-3 border border-soba-200 bg-soba-50 text-sm focus:outline-none focus:border-soba-400 transition-colors" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs tracking-[0.2em] text-soba-700">電話番号 <span class="text-red-400">*</span></label>
+            <input type="tel" required placeholder="000-0000-0000"
+              class="px-4 py-3 border border-soba-200 bg-soba-50 text-sm focus:outline-none focus:border-soba-400 transition-colors" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs tracking-[0.2em] text-soba-700">ご来店日 <span class="text-red-400">*</span></label>
+            <input type="date" required
+              class="px-4 py-3 border border-soba-200 bg-soba-50 text-sm focus:outline-none focus:border-soba-400 transition-colors" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs tracking-[0.2em] text-soba-700">人数 <span class="text-red-400">*</span></label>
+            <select required class="px-4 py-3 border border-soba-200 bg-soba-50 text-sm focus:outline-none focus:border-soba-400 transition-colors">
+              <option value="">お選びください</option>
+              <option>1名</option>
+              <option>2名</option>
+              <option>3名</option>
+              <option>4名</option>
+              <option>5名</option>
+              <option>6名以上（要相談）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs tracking-[0.2em] text-soba-700">メールアドレス</label>
+          <input type="email" placeholder="example@email.com"
+            class="px-4 py-3 border border-soba-200 bg-soba-50 text-sm focus:outline-none focus:border-soba-400 transition-colors" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs tracking-[0.2em] text-soba-700">ご要望・備考</label>
+          <textarea rows="4" placeholder="アレルギーや席のご希望などがございましたらお書きください"
+            class="px-4 py-3 border border-soba-200 bg-soba-50 text-sm focus:outline-none focus:border-soba-400 transition-colors resize-none"></textarea>
+        </div>
+
+        <button type="submit"
+          class="w-full py-4 bg-soba-700 text-soba-50 text-sm tracking-[0.3em] hover:bg-soba-800 transition-colors">
+          送 信 す る
+        </button>
+
+        <p class="text-center text-xs text-soba-400">※ 確認後、担当者よりご連絡いたします（1営業日以内）</p>
+      </form>
+
+      <!-- 送信完了メッセージ -->
+      <div id="successMsg" class="hidden text-center py-12">
+        <div class="text-4xl mb-4">🎋</div>
+        <h3 class="text-lg tracking-[0.2em] text-ink mb-3">送信が完了しました</h3>
+        <p class="text-sm text-soba-600 leading-loose">
+          お問い合わせありがとうございます。<br/>
+          1営業日以内にご連絡いたします。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== フッター ========== -->
+  <footer class="bg-ink text-soba-300 py-16 px-6">
+    <div class="max-w-5xl mx-auto">
+      <div class="flex flex-col md:flex-row justify-between items-start gap-12 mb-12">
+        <!-- ロゴ・説明 -->
+        <div>
+          <div class="mb-4">
+            <span class="text-xs tracking-[0.3em] text-soba-500 block mb-1">手打ち蕎麦</span>
+            <span class="text-2xl font-light tracking-[0.3em] text-soba-100">山 翠</span>
+          </div>
+          <p class="text-xs leading-loose text-soba-500 max-w-xs">
+            毎朝石臼で挽く、本格手打ち十割蕎麦。<br/>
+            素材の風味を大切に、一枚一枚丁寧に打ち上げます。
+          </p>
+        </div>
+
+        <!-- リンク -->
+        <div class="grid grid-cols-2 gap-x-16 gap-y-3 text-xs tracking-[0.2em]">
+          <a href="#about"   class="hover:text-soba-100 transition-colors">当店について</a>
+          <a href="#access"  class="hover:text-soba-100 transition-colors">アクセス</a>
+          <a href="#menu"    class="hover:text-soba-100 transition-colors">お品書き</a>
+          <a href="#contact" class="hover:text-soba-100 transition-colors">ご予約</a>
+          <a href="#gallery" class="hover:text-soba-100 transition-colors">ギャラリー</a>
+        </div>
+      </div>
+
+      <div class="border-t border-soba-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-soba-600 tracking-wider">
+        <p>© 2024 手打ち蕎麦 山翠. All rights reserved.</p>
+        <p>〒000-0000 ○○県○○市○○町1-2-3</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========== JavaScript ========== -->
+  <script>
+    // ヘッダーのスクロール処理
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // ハンバーガーメニュー
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn.addEventListener('click', () => {
+      menuBtn.classList.toggle('open');
+      mobileMenu.classList.toggle('hidden');
+    });
+    function closeMobileMenu() {
+      menuBtn.classList.remove('open');
+      mobileMenu.classList.add('hidden');
+    }
+
+    // IntersectionObserver でスクロールアニメーション
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+    document.querySelectorAll('.fade-in-section').forEach(el => observer.observe(el));
+
+    // メニュータブ切り替え
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.menu-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.menu-tab').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      btn.classList.add('active');
+    }
+
+    // フォーム送信
+    function handleSubmit(e) {
+      e.preventDefault();
+      e.target.classList.add('hidden');
+      document.getElementById('successMsg').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
